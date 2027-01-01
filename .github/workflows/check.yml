@@ -17,4 +17,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: DeterminateSystems/determinate-nix-action@629b284231c2a82554b724e357e47fc6020833c8 # v3
-      - run: nix flake check --no-build --all-systems --no-write-lock-file
+      - run: |
+          set +e
+          nix flake check --no-build --all-systems --no-write-lock-file > "$RUNNER_TEMP/log" 2>&1; rc=$?
+          msg=$(grep -vE '^ *$' "$RUNNER_TEMP/log" | tail -n 25 | tail -c 3000 | awk '{printf "%s%%0A", $0}')
+          echo "::error title=log::$msg"
+          exit $rc
